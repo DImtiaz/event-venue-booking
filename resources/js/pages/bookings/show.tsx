@@ -5,6 +5,7 @@ import {
     CalendarCheck2,
     CalendarClock,
     CircleAlert,
+    FileText,
     Clock,
     HandCoins,
     MapPin,
@@ -15,6 +16,7 @@ import {
     ReceiptText,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import BookingAgreementController from '@/actions/App/Http/Controllers/Bookings/BookingAgreementController';
 import BookingController from '@/actions/App/Http/Controllers/Bookings/BookingController';
 import CustomerController from '@/actions/App/Http/Controllers/Customers/CustomerController';
 import PaymentController from '@/actions/App/Http/Controllers/Payments/PaymentController';
@@ -88,6 +90,18 @@ export default function BookingShow({
                     description={`${formatDate(booking.event_date, locale)} · ${t(SHIFT_LABELS[booking.shift])} · ${booking.hall}`}
                     actions={
                         <div className="flex flex-wrap items-center gap-2">
+                            <Button variant="outline" asChild>
+                                <a
+                                    href={
+                                        BookingAgreementController(booking.id)
+                                            .url
+                                    }
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    <FileText /> {t('Agreement')}
+                                </a>
+                            </Button>
                             <BookingStatusActions
                                 booking={booking}
                                 can={can}

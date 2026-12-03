@@ -48,6 +48,7 @@ export type VenueSettings = {
     dinner_end: string;
     tentative_hold_days: number;
     receipt_footer: string | null;
+    agreement_terms: string | null;
 };
 
 export type BookingStatus =

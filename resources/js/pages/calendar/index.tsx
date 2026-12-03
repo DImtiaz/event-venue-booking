@@ -16,13 +16,14 @@ import '@fullcalendar/react/skeleton.css';
 import '@fullcalendar/react/themes/classic/theme.css';
 import '@fullcalendar/react/themes/classic/palette.css';
 import { Head, Link, router } from '@inertiajs/react';
-import { CalendarPlus } from 'lucide-react';
+import { CalendarPlus, Printer } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import BookingController from '@/actions/App/Http/Controllers/Bookings/BookingController';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
     Select,
@@ -39,7 +40,7 @@ import {
     STATUS_LABELS,
     todayInDhaka,
 } from '@/lib/labels';
-import { calendar } from '@/routes';
+import { calendar, eventSheet } from '@/routes';
 import { events as eventsRoute } from '@/routes/calendar';
 import type {
     BookingStatus,
@@ -85,6 +86,7 @@ export default function CalendarPage({ halls }: Props) {
     const [hall, setHall] = useState('all');
     const [showCancelled, setShowCancelled] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [sheetDate, setSheetDate] = useState(todayInDhaka());
 
     const fetchEvents = useCallback(
         async (info: EventSourceFuncInfo): Promise<EventInput[]> => {
@@ -212,6 +214,26 @@ export default function CalendarPage({ halls }: Props) {
                         )}
                     </ul>
                     {loading && <Spinner />}
+                    <div className="flex items-center gap-2 lg:ml-auto">
+                        <Input
+                            type="date"
+                            className="w-40"
+                            aria-label={t('Event sheet date')}
+                            value={sheetDate}
+                            onChange={(e) => setSheetDate(e.target.value)}
+                        />
+                        <Button variant="outline" asChild>
+                            <a
+                                href={eventSheet.url({
+                                    query: { date: sheetDate || undefined },
+                                })}
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                <Printer /> {t('Event sheet')}
+                            </a>
+                        </Button>
+                    </div>
                 </div>
 
                 <Card>

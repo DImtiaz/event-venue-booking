@@ -279,6 +279,27 @@ export default function VenueSettings({ settings }: { settings: Settings }) {
                                             message={errors.receipt_footer}
                                         />
                                     </div>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="agreement_terms">
+                                            {t('Agreement terms')}
+                                        </Label>
+                                        <Textarea
+                                            id="agreement_terms"
+                                            name="agreement_terms"
+                                            rows={7}
+                                            defaultValue={
+                                                settings.agreement_terms ?? ''
+                                            }
+                                        />
+                                        <p className="text-xs text-muted-foreground">
+                                            {t(
+                                                'Printed on the booking agreement, one term per line.',
+                                            )}
+                                        </p>
+                                        <InputError
+                                            message={errors.agreement_terms}
+                                        />
+                                    </div>
                                 </CardContent>
                             </Card>
 
