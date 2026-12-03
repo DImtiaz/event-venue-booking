@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property list<string>|null $photos
  * @property int $base_rent
  * @property bool $is_active
+ * @property int|null $upcoming_bookings_count
  */
 #[Fillable(['name', 'slug', 'capacity', 'description', 'photos', 'base_rent', 'is_active'])]
 class Hall extends Model

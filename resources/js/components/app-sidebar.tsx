@@ -1,5 +1,11 @@
 import { Link, usePage } from '@inertiajs/react';
-import { LayoutGrid } from 'lucide-react';
+import {
+    Building2,
+    LayoutGrid,
+    Settings,
+    Sparkles,
+    UtensilsCrossed,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -14,6 +20,10 @@ import {
 } from '@/components/ui/sidebar';
 import { useTranslation } from '@/lib/i18n';
 import { dashboard } from '@/routes';
+import { index as addonsIndex } from '@/routes/admin/addons';
+import { index as hallsIndex } from '@/routes/admin/halls';
+import { index as packagesIndex } from '@/routes/admin/packages';
+import { edit as venueSettings } from '@/routes/admin/venue-settings';
 import type { NavItem } from '@/types';
 
 // Items are added here as each phase ships its screens.
@@ -25,7 +35,22 @@ const operationsNavItems: NavItem[] = [
     },
 ];
 
-const adminNavItems: NavItem[] = [];
+const adminNavItems: NavItem[] = [
+    { title: 'Halls', href: hallsIndex(), icon: Building2, adminOnly: true },
+    {
+        title: 'Packages',
+        href: packagesIndex(),
+        icon: UtensilsCrossed,
+        adminOnly: true,
+    },
+    { title: 'Add-ons', href: addonsIndex(), icon: Sparkles, adminOnly: true },
+    {
+        title: 'Settings',
+        href: venueSettings(),
+        icon: Settings,
+        adminOnly: true,
+    },
+];
 
 export function AppSidebar() {
     const { t } = useTranslation();
