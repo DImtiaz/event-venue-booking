@@ -292,3 +292,69 @@ export type EnquiryRow = {
     past: boolean;
     slot_free: boolean | null;
 };
+
+export type DashboardEvent = {
+    id: number;
+    booking_no: string;
+    event_date: string;
+    shift: ShiftOption;
+    event_type: EventType;
+    guest_count: number;
+    status: BookingStatus;
+    hall: string;
+    customer: { name: string; phone: string };
+};
+
+export type DashboardOperations = {
+    today: DashboardEvent[];
+    upcoming: DashboardEvent[];
+    expiring: (DashboardEvent & { expires_at: string | null })[];
+    overdue: (DashboardEvent & { due: number; overdue_since: string })[];
+    enquiries: {
+        id: number;
+        name: string;
+        phone: string;
+        event_date: string;
+        shift: ShiftOption;
+        hall: string | null;
+        guest_count: number;
+    }[];
+    counts: {
+        today: number;
+        upcoming: number;
+        expiring: number;
+        overdue: number;
+        enquiries: number;
+    };
+};
+
+/** Admin only: never present in a manager's props. */
+export type DashboardRevenue = {
+    month_revenue: number;
+    previous_month_revenue: number;
+    shifts: { booked: number; free: number };
+    chart: { month: string; revenue: number }[];
+};
+
+export type ReportType =
+    | 'bookings'
+    | 'revenue-month'
+    | 'revenue-hall'
+    | 'dues'
+    | 'occupancy';
+
+export type ReportColumn = {
+    key: string;
+    label: string;
+    type: 'text' | 'date' | 'number' | 'money' | 'percent';
+};
+
+export type ReportCell = string | number | null;
+
+export type Report = {
+    type: ReportType;
+    title: string;
+    columns: ReportColumn[];
+    rows: Record<string, ReportCell>[];
+    totals: Record<string, ReportCell> | null;
+};

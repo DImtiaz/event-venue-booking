@@ -6,6 +6,7 @@ import {
     HandCoins,
     Inbox,
     Users,
+    ChartColumn,
     LayoutGrid,
     Settings,
     Sparkles,
@@ -32,6 +33,7 @@ import { index as paymentsIndex } from '@/routes/payments';
 import { index as addonsIndex } from '@/routes/admin/addons';
 import { index as hallsIndex } from '@/routes/admin/halls';
 import { index as packagesIndex } from '@/routes/admin/packages';
+import { index as reportsIndex } from '@/routes/admin/reports';
 import { edit as venueSettings } from '@/routes/admin/venue-settings';
 import type { NavItem } from '@/types';
 
@@ -50,6 +52,12 @@ const operationsNavItems: NavItem[] = [
 ];
 
 const adminNavItems: NavItem[] = [
+    {
+        title: 'Reports',
+        href: reportsIndex(),
+        icon: ChartColumn,
+        adminOnly: true,
+    },
     { title: 'Halls', href: hallsIndex(), icon: Building2, adminOnly: true },
     {
         title: 'Packages',
