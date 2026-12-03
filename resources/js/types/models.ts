@@ -236,3 +236,59 @@ export type CalendarBooking = {
     customer: string;
     guest_count: number;
 };
+
+export type PublicVenue = {
+    name: string;
+    name_bn: string | null;
+    address: string;
+    phone: string;
+    logo_url: string | null;
+};
+
+export type PublicHall = {
+    id: number;
+    name: string;
+    slug: string;
+    capacity: number;
+    base_rent: number;
+    description: string | null;
+    photos: string[];
+};
+
+export type PublicPackage = {
+    id: number;
+    name: string;
+    description: string | null;
+    included_items: string[];
+    price_per_guest: number;
+    min_guests: number;
+};
+
+export type HallAvailability = {
+    id: number;
+    name: string;
+    slug: string;
+    capacity: number;
+    lunch: boolean;
+    dinner: boolean;
+    fits: boolean;
+};
+
+export type EnquiryStatus = 'new' | 'converted' | 'closed';
+
+export type EnquiryRow = {
+    id: number;
+    name: string;
+    phone: string;
+    event_date: string;
+    shift: ShiftOption;
+    event_type: EventType;
+    guest_count: number;
+    message: string | null;
+    status: EnquiryStatus;
+    hall: { id: number; name: string } | null;
+    booking: { id: number; booking_no: string } | null;
+    received_at: string | null;
+    past: boolean;
+    slot_free: boolean | null;
+};

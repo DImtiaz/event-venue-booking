@@ -4,6 +4,7 @@ import {
     CalendarDays,
     CalendarRange,
     HandCoins,
+    Inbox,
     Users,
     LayoutGrid,
     Settings,
@@ -26,6 +27,7 @@ import { useTranslation } from '@/lib/i18n';
 import { calendar, dashboard } from '@/routes';
 import { index as bookingsIndex } from '@/routes/bookings';
 import { index as customersIndex } from '@/routes/customers';
+import { index as enquiriesIndex } from '@/routes/enquiries';
 import { index as paymentsIndex } from '@/routes/payments';
 import { index as addonsIndex } from '@/routes/admin/addons';
 import { index as hallsIndex } from '@/routes/admin/halls';
@@ -44,6 +46,7 @@ const operationsNavItems: NavItem[] = [
     { title: 'Bookings', href: bookingsIndex(), icon: CalendarDays },
     { title: 'Payments', href: paymentsIndex(), icon: HandCoins },
     { title: 'Customers', href: customersIndex(), icon: Users },
+    { title: 'Enquiries', href: enquiriesIndex(), icon: Inbox },
 ];
 
 const adminNavItems: NavItem[] = [
