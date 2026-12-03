@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\CustomerFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $phone
+ * @property string|null $alt_phone
+ * @property string|null $address
+ * @property string|null $nid
+ * @property string|null $notes
+ */
+#[Fillable(['name', 'phone', 'alt_phone', 'address', 'nid', 'notes'])]
+class Customer extends Model
+{
+    /** @use HasFactory<CustomerFactory> */
+    use HasFactory, SoftDeletes;
+
+    /** Bangladeshi mobile: 11 digits, 013–019 operator prefixes. */
+    public const PHONE_REGEX = '/^01[3-9]\d{8}$/';
+
+    /** @return HasMany<Booking, $this> */
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class);
+    }
+}

@@ -12,11 +12,14 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database with the demo accounts.
-     * Full demo data (halls, bookings, payments) arrives in phase 2.
+     * Full demo data. Dates are relative to today, so the demo never looks stale.
+     * Faker and mt_rand are seeded so names and amounts stay stable between resets.
      */
     public function run(): void
     {
+        fake()->seed(2026);
+        mt_srand(2026);
+
         User::factory()->create([
             'name' => 'Rafiqul Islam',
             'email' => 'admin@demo.test',
@@ -27,6 +30,17 @@ class DatabaseSeeder extends Seeder
             'name' => 'Nasrin Akter',
             'email' => 'manager@demo.test',
             'role' => Role::Manager,
+        ]);
+
+        User::factory()->create([
+            'name' => 'Jahid Hasan',
+            'email' => 'jahid@demo.test',
+            'role' => Role::Manager,
+        ]);
+
+        $this->call([
+            CatalogueSeeder::class,
+            DemoBookingSeeder::class,
         ]);
     }
 }
