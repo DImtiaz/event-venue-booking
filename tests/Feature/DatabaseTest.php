@@ -34,6 +34,13 @@ test('demo seeder builds a realistic data set', function () {
         ->and(Booking::where('event_date', '>', today())->exists())->toBeTrue();
 });
 
+test('every seeded booking gets a booking number', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    expect(Booking::whereNull('booking_no')->count())->toBe(0)
+        ->and(Booking::first()->booking_no)->toMatch('/^HB-\\d{4}-\\d{4}$/');
+});
+
 test('seeded data never double books or overpays', function () {
     $this->seed(DatabaseSeeder::class);
 

@@ -4,13 +4,10 @@ namespace Database\Seeders;
 
 use App\Enums\Role;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Full demo data. Dates are relative to today, so the demo never looks stale.
      * Faker and mt_rand are seeded so names and amounts stay stable between resets.
