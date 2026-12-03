@@ -9,6 +9,18 @@ use App\Models\Hall;
 use App\Models\Package;
 
 /**
+ * @phpstan-type AddonLine array{addon_id: int, name: string, price_type: string, unit_price: int, quantity: int, amount: int}
+ * @phpstan-type PriceBreakdown array{
+ *     hall: array{name: string, rent_per_shift: int, shifts: int, amount: int},
+ *     package: array{name: string, price_per_guest: int, guests: int, amount: int}|null,
+ *     addons: list<AddonLine>,
+ *     subtotal: int,
+ *     vat_percent: float,
+ *     vat_amount: int,
+ *     discount: int,
+ *     total: int
+ * }
+ *
  * The single place booking prices are worked out.
  *
  * total = hall rent × shifts + package price × guests + add-ons + VAT − discount
@@ -19,16 +31,7 @@ class BookingPriceCalculator
 {
     /**
      * @param  list<array{addon: Addon, quantity: int}>  $addons
-     * @return array{
-     *     hall: array{name: string, rent_per_shift: int, shifts: int, amount: int},
-     *     package: array{name: string, price_per_guest: int, guests: int, amount: int}|null,
-     *     addons: list<array{addon_id: int, name: string, price_type: string, unit_price: int, quantity: int, amount: int}>,
-     *     subtotal: int,
-     *     vat_percent: float,
-     *     vat_amount: int,
-     *     discount: int,
-     *     total: int
-     * }
+     * @return PriceBreakdown
      */
     public function calculate(
         Hall $hall,

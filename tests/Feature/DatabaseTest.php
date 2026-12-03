@@ -88,15 +88,15 @@ test('released slots do not block new bookings', function () {
     expect(BookingSlot::count())->toBe(3);
 });
 
-test('booking and receipt numbers run in sequence per year', function () {
-    expect(Booking::nextNumber(2027))->toBe('HB-2027-0001');
+test('booking numbers come from the id and receipt numbers run per year', function () {
+    $booking = Booking::factory()->create();
 
-    Booking::factory()->create(['booking_no' => 'HB-2027-0041']);
+    expect($booking->fresh()->booking_no)->toBe(sprintf('HB-%s-%04d', now()->format('Y'), $booking->id))
+        ->and(Payment::nextReceiptNumber(2027))->toBe('MR-2027-00001');
+
     Payment::factory()->create(['receipt_no' => 'MR-2027-00009']);
 
-    expect(Booking::nextNumber(2027))->toBe('HB-2027-0042')
-        ->and(Booking::nextNumber(2028))->toBe('HB-2028-0001')
-        ->and(Payment::nextReceiptNumber(2027))->toBe('MR-2027-00010');
+    expect(Payment::nextReceiptNumber(2027))->toBe('MR-2027-00010');
 });
 
 test('settings fall back to defaults and cache stored values', function () {

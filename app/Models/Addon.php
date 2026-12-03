@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property AddonPriceType $price_type
  * @property int $price
  * @property bool $is_active
+ * @property-read BookingAddon $pivot loaded through a booking's add-ons
  */
 #[Fillable(['name', 'price_type', 'price', 'is_active'])]
 class Addon extends Model

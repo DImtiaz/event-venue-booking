@@ -18,7 +18,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property string $booking_no
+ * @property string|null $booking_no
  * @property int $customer_id
  * @property int $hall_id
  * @property int|null $package_id
@@ -76,20 +76,23 @@ class Booking extends Model
         ];
     }
 
-    /** Next number in the HB-YYYY-NNNN series for the given year. */
-    public static function nextNumber(?int $year = null): string
+    /**
+     * Booking numbers come from the row id (HB-2026-0042), so two bookings
+     * saved at the same moment can never be given the same number.
+     */
+    protected static function booted(): void
     {
-        $year ??= (int) now()->format('Y');
-        $prefix = "HB-{$year}-";
+        static::created(function (Booking $booking): void {
+            if ($booking->booking_no === null) {
+                $booking->booking_no = self::formatNumber($booking->id, (int) ($booking->created_at ?? now())->format('Y'));
+                $booking->saveQuietly();
+            }
+        });
+    }
 
-        $last = static::withTrashed()
-            ->where('booking_no', 'like', $prefix.'%')
-            ->orderByDesc('booking_no')
-            ->value('booking_no');
-
-        $next = $last ? ((int) substr($last, strlen($prefix))) + 1 : 1;
-
-        return $prefix.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+    public static function formatNumber(int $id, int $year): string
+    {
+        return sprintf('HB-%d-%04d', $year, $id);
     }
 
     /** @return BelongsTo<Customer, $this> */

@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('bookings', function (Blueprint $table) {
             $table->id();
-            $table->string('booking_no', 20)->unique();
+            $table->string('booking_no', 20)->nullable()->unique(); // set from id right after insert
             $table->foreignId('customer_id')->constrained()->restrictOnDelete();
             $table->foreignId('hall_id')->constrained()->restrictOnDelete();
             $table->foreignId('package_id')->nullable()->constrained()->nullOnDelete();

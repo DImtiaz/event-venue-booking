@@ -23,7 +23,6 @@ class BookingFactory extends Factory
         $rent = 40000;
 
         return [
-            'booking_no' => 'HB-'.now()->format('Y').'-'.fake()->unique()->numerify('9###'),
             'customer_id' => Customer::factory(),
             'hall_id' => Hall::factory(),
             'package_id' => null,

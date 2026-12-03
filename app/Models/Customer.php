@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $address
  * @property string|null $nid
  * @property string|null $notes
+ * @property int|null $bookings_count
+ * @property string|null $bookings_max_event_date
  */
 #[Fillable(['name', 'phone', 'alt_phone', 'address', 'nid', 'notes'])]
 class Customer extends Model

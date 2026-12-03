@@ -192,7 +192,6 @@ class DemoBookingSeeder extends Seeder
             : null;
 
         $booking = Booking::create([
-            'booking_no' => Booking::nextNumber((int) $createdAt->format('Y')),
             'customer_id' => $spec['customer']->id,
             'hall_id' => $spec['hall']->id,
             'package_id' => $spec['package']->id,
