@@ -36,7 +36,7 @@ test('a new booking is tentative with a hold expiry and a price snapshot', funct
         'addons' => [['id' => $stage->id, 'quantity' => 2], ['id' => $chairs->id]],
         'discount' => 5000,
         'notes' => 'Bride side seated left',
-    ]))->assertRedirect(route('bookings.index'))->assertSessionHasNoErrors();
+    ]))->assertRedirect(route('bookings.show', Booking::first()))->assertSessionHasNoErrors();
 
     $booking = Booking::with('addons')->sole();
 
@@ -126,7 +126,7 @@ test('inactive halls, packages and add-ons cannot be chosen for new bookings', f
 test('cancelled and completed bookings cannot be edited', function () {
     $booking = Booking::factory()->cancelled()->create(['hall_id' => $this->hall->id]);
 
-    $this->actingAs($this->manager)->get(route('bookings.edit', $booking))->assertRedirect(route('bookings.index'));
+    $this->actingAs($this->manager)->get(route('bookings.edit', $booking))->assertRedirect(route('bookings.show', $booking));
     $this->actingAs($this->manager)->put(route('bookings.update', $booking), bookingPayload($this->hall))->assertForbidden();
 });
 

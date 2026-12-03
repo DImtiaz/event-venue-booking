@@ -8,6 +8,7 @@ use App\Http\Requests\Bookings\BookingRequest;
 use App\Models\Booking;
 use App\Models\Hall;
 use App\Services\BookingService;
+use App\Services\BookingStatusService;
 use App\Support\BookingOptions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -98,7 +99,7 @@ class BookingController extends Controller
 
         $this->toast(__('Booking :no saved as tentative.', ['no' => $booking->booking_no]));
 
-        return to_route('bookings.index');
+        return to_route('bookings.show', $booking);
     }
 
     public function edit(Booking $booking): Response|RedirectResponse
@@ -106,7 +107,7 @@ class BookingController extends Controller
         if (! $booking->status->holdsSlot()) {
             $this->toast(__('Only tentative or confirmed bookings can be edited.'), 'error');
 
-            return to_route('bookings.index');
+            return to_route('bookings.show', $booking);
         }
 
         $this->authorize('update', $booking);
@@ -142,6 +143,109 @@ class BookingController extends Controller
 
         $this->toast(__('Booking :no updated.', ['no' => $booking->booking_no]));
 
+        return to_route('bookings.show', $booking);
+    }
+
+    public function show(Request $request, Booking $booking): Response
+    {
+        $this->authorize('view', $booking);
+
+        $booking->load([
+            'customer', 'hall:id,name', 'package:id,name', 'creator:id,name', 'addons',
+            'payments' => fn ($q) => $q->with('receiver:id,name')->orderBy('paid_on')->orderBy('id'),
+            'installments',
+        ]);
+
+        $user = $request->user();
+        $paid = (int) $booking->payments->sum('amount');
+        $status = $booking->status;
+
+        return Inertia::render('bookings/show', [
+            'booking' => [
+                'id' => $booking->id,
+                'booking_no' => $booking->booking_no,
+                'status' => $status->value,
+                'event_date' => $booking->event_date->toDateString(),
+                'shift' => $booking->shift->value,
+                'event_type' => $booking->event_type->value,
+                'guest_count' => $booking->guest_count,
+                'hall' => $booking->hall->name,
+                'package' => $booking->package?->name,
+                'notes' => $booking->notes,
+                'customer' => $booking->customer->only(['id', 'name', 'phone', 'alt_phone', 'address']),
+                'breakdown' => $booking->price_breakdown,
+                'total' => $booking->total,
+                'paid' => $paid,
+                'due' => max(0, $booking->total - $paid),
+                'tentative_expires_at' => $booking->tentative_expires_at?->toIso8601String(),
+                'cancel_reason' => $booking->cancel_reason,
+                'refund_amount' => $booking->refund_amount,
+                'created_by' => $booking->creator?->name,
+            ],
+            'payments' => $booking->payments->map(fn ($p): array => [
+                'id' => $p->id,
+                'receipt_no' => $p->receipt_no,
+                'amount' => $p->amount,
+                'method' => $p->method->value,
+                'transaction_ref' => $p->transaction_ref,
+                'paid_on' => $p->paid_on->toDateString(),
+                'received_by' => $p->receiver?->name,
+            ])->values(),
+            'installments' => $booking->installments->map(fn ($i): array => [
+                'id' => $i->id,
+                'due_date' => $i->due_date->toDateString(),
+                'amount' => $i->amount,
+                'overdue' => $status->holdsSlot() && $i->due_date->isBefore(today()) && $paid < $booking->installments->where('due_date', '<=', $i->due_date)->sum('amount'),
+            ])->values(),
+            'timeline' => $this->timeline($booking),
+            'can' => [
+                'edit' => $user->can('update', $booking),
+                'confirm' => $status === BookingStatus::Tentative,
+                'complete' => $status === BookingStatus::Confirmed && ! $booking->event_date->isAfter(today()),
+                'cancel' => $status->holdsSlot(),
+                'delete' => $user->can('delete', $booking),
+            ],
+        ]);
+    }
+
+    public function destroy(Request $request, Booking $booking, BookingStatusService $status): RedirectResponse
+    {
+        $this->authorize('delete', $booking);
+
+        $status->delete($booking, $request->user());
+        $this->toast(__('Booking :no deleted.', ['no' => $booking->booking_no]));
+
         return to_route('bookings.index');
+    }
+
+    /**
+     * Key moments of a booking, oldest first.
+     *
+     * @return list<array{type: string, at: string, by: string|null, amount?: int, detail?: string|null}>
+     */
+    private function timeline(Booking $booking): array
+    {
+        $created = $booking->created_at ?? now();
+        $events = [['type' => 'created', 'at' => $created->toIso8601String(), 'by' => $booking->creator?->name]];
+
+        foreach ($booking->payments as $payment) {
+            // paid_on is a date; a same-day payment still comes after the booking was made.
+            $at = $payment->paid_on->max($created);
+            $events[] = ['type' => 'payment', 'at' => $at->toIso8601String(), 'by' => $payment->receiver?->name, 'amount' => $payment->amount];
+        }
+
+        foreach (['confirmed' => $booking->confirmed_at, 'completed' => $booking->completed_at] as $type => $at) {
+            if ($at !== null) {
+                $events[] = ['type' => $type, 'at' => $at->toIso8601String(), 'by' => null];
+            }
+        }
+
+        if ($booking->cancelled_at !== null) {
+            $events[] = ['type' => 'cancelled', 'at' => $booking->cancelled_at->toIso8601String(), 'by' => null, 'detail' => $booking->cancel_reason];
+        }
+
+        usort($events, fn (array $a, array $b): int => strcmp($a['at'], $b['at']));
+
+        return $events;
     }
 }
