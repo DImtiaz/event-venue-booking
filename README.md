@@ -1,4 +1,4 @@
-# Shapla Convention Hall: booking system for community centres
+# Event venue booking: a booking system for community centres and convention halls
 
 [![tests](https://github.com/DImtiaz/event-venue-booking/actions/workflows/tests.yml/badge.svg)](https://github.com/DImtiaz/event-venue-booking/actions/workflows/tests.yml)
 ![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
@@ -154,4 +154,4 @@ npm run check && npm run types:check
 
 ## Licence
 
-MIT. Shapla Convention Hall, its address and every customer in the seed data are fictional.
+MIT. The venue, its address and every customer in the seed data are fictional.

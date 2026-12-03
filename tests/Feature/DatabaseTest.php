@@ -114,7 +114,7 @@ test('settings fall back to defaults and cache stored values', function () {
 
     expect(Setting::get('tentative_hold_days'))->toBe(5)
         ->and(Setting::get('vat_percent'))->toBe(7.5)
-        ->and(Setting::get('venue_name'))->toBe('Shapla Convention Hall');
+        ->and(Setting::get('venue_name'))->toBe('Event venue booking');
 });
 
 test('a booking reports paid and due amounts', function () {

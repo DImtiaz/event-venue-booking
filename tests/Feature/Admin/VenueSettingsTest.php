@@ -13,8 +13,8 @@ beforeEach(function () {
 function validSettings(array $overrides = []): array
 {
     return [
-        'venue_name' => 'Shapla Convention Hall',
-        'venue_name_bn' => 'শাপলা কনভেনশন হল',
+        'venue_name' => 'Event venue booking',
+        'venue_name_bn' => 'ইভেন্ট ভেন্যু বুকিং',
         'address' => 'Mirpur, Dhaka',
         'phone' => '01711000000',
         'vat_percent' => '7.5',

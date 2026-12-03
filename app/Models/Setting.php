@@ -20,8 +20,8 @@ class Setting extends Model
 
     /** @var array<string, mixed> */
     public const DEFAULTS = [
-        'venue_name' => 'Shapla Convention Hall',
-        'venue_name_bn' => 'শাপলা কনভেনশন হল',
+        'venue_name' => 'Event venue booking',
+        'venue_name_bn' => null,
         'logo_path' => null,
         'address' => 'Plot 12, Road 3, Section 6, Mirpur, Dhaka 1216',
         'phone' => '01711000000',

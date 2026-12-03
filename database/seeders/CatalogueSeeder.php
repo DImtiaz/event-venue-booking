@@ -10,7 +10,7 @@ use App\Models\Setting;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
-/** Venue settings, halls, packages and add-ons for Shapla Convention Hall. */
+/** Demo venue settings, halls, packages and add-ons. */
 class CatalogueSeeder extends Seeder
 {
     public function run(): void
