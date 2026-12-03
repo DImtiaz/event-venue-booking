@@ -31,6 +31,7 @@ use Illuminate\Validation\ValidationException;
  *     discount?: int,
  *     notes?: string|null
  * }
+ *
  * @phpstan-import-type PriceBreakdown from BookingPriceCalculator
  */
 class BookingService
