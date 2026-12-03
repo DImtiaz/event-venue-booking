@@ -190,11 +190,15 @@ class BookingController extends Controller
                 'transaction_ref' => $p->transaction_ref,
                 'paid_on' => $p->paid_on->toDateString(),
                 'received_by' => $p->receiver?->name,
+                'note' => $p->note,
+                'can_edit' => $user->can('update', $p),
+                'can_delete' => $user->can('delete', $p),
             ])->values(),
             'installments' => $booking->installments->map(fn ($i): array => [
                 'id' => $i->id,
                 'due_date' => $i->due_date->toDateString(),
                 'amount' => $i->amount,
+                'note' => $i->note,
                 'overdue' => $status->holdsSlot() && $i->due_date->isBefore(today()) && $paid < $booking->installments->where('due_date', '<=', $i->due_date)->sum('amount'),
             ])->values(),
             'timeline' => $this->timeline($booking),
@@ -204,6 +208,8 @@ class BookingController extends Controller
                 'complete' => $status === BookingStatus::Confirmed && ! $booking->event_date->isAfter(today()),
                 'cancel' => $status->holdsSlot(),
                 'delete' => $user->can('delete', $booking),
+                'add_payment' => $status !== BookingStatus::Cancelled,
+                'plan_installments' => $user->can('update', $booking),
             ],
         ]);
     }

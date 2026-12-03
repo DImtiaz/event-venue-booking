@@ -3,10 +3,13 @@
 use App\Http\Controllers\Bookings\BookingController;
 use App\Http\Controllers\Bookings\BookingQuoteController;
 use App\Http\Controllers\Bookings\BookingStatusController;
+use App\Http\Controllers\Bookings\InstallmentController;
 use App\Http\Controllers\Calendar\CalendarController;
 use App\Http\Controllers\Customers\CustomerController;
 use App\Http\Controllers\Customers\CustomerLookupController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\Payments\PaymentController;
+use App\Http\Controllers\Payments\PaymentReceiptController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -21,6 +24,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('bookings/{booking}/confirm', [BookingStatusController::class, 'confirm'])->name('bookings.confirm');
     Route::post('bookings/{booking}/complete', [BookingStatusController::class, 'complete'])->name('bookings.complete');
     Route::post('bookings/{booking}/cancel', [BookingStatusController::class, 'cancel'])->name('bookings.cancel');
+
+    Route::put('bookings/{booking}/installments', [InstallmentController::class, 'update'])->name('bookings.installments.update');
+    Route::post('bookings/{booking}/payments', [PaymentController::class, 'store'])->name('bookings.payments.store');
+    Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
+    Route::put('payments/{payment}', [PaymentController::class, 'update'])->name('payments.update');
+    Route::delete('payments/{payment}', [PaymentController::class, 'destroy'])->name('payments.destroy');
+    Route::get('payments/{payment}/receipt', PaymentReceiptController::class)->name('payments.receipt');
 
     Route::get('calendar', [CalendarController::class, 'index'])->name('calendar');
     Route::get('calendar/events', [CalendarController::class, 'events'])->name('calendar.events');

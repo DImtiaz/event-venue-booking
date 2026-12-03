@@ -19,6 +19,15 @@ enum ShiftOption: string
         };
     }
 
+    public function label(): string
+    {
+        return match ($this) {
+            self::Lunch => 'Lunch',
+            self::Dinner => 'Dinner',
+            self::FullDay => 'Full day',
+        };
+    }
+
     public function shiftCount(): int
     {
         return count($this->shifts());
