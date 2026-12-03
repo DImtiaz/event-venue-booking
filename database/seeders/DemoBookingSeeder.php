@@ -7,7 +7,6 @@ use App\Enums\EnquiryStatus;
 use App\Enums\EventType;
 use App\Enums\PaymentMethod;
 use App\Enums\ShiftOption;
-use App\Enums\SmsType;
 use App\Models\ActivityLog;
 use App\Models\Addon;
 use App\Models\Booking;
@@ -21,6 +20,7 @@ use App\Models\Payment;
 use App\Models\SmsLog;
 use App\Models\User;
 use App\Services\BookingPriceCalculator;
+use App\Services\SmsNotifier;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Seeder;
@@ -48,7 +48,10 @@ class DemoBookingSeeder extends Seeder
     /** @var Collection<int, User> */
     private Collection $staff;
 
-    public function __construct(private readonly BookingPriceCalculator $calculator) {}
+    public function __construct(
+        private readonly BookingPriceCalculator $calculator,
+        private readonly SmsNotifier $sms,
+    ) {}
 
     public function run(): void
     {
@@ -325,7 +328,7 @@ class DemoBookingSeeder extends Seeder
         $booking = $payment['booking'];
         $method = $this->pick([PaymentMethod::Cash, PaymentMethod::Cash, PaymentMethod::Bkash, PaymentMethod::Bkash, PaymentMethod::Nagad, PaymentMethod::Bank, PaymentMethod::Cheque]);
         $receiver = $this->staff->random();
-        $paidAt = $payment['paid_on']->setTime(mt_rand(10, 20), mt_rand(0, 59));
+        $paidAt = $this->notFuture($payment['paid_on']->setTime(mt_rand(10, 20), mt_rand(0, 59)));
 
         $record = Payment::create([
             'booking_id' => $booking->id,
@@ -347,13 +350,14 @@ class DemoBookingSeeder extends Seeder
 
         $this->log($receiver, 'payment', $booking, "Recorded payment {$record->receipt_no} on {$booking->booking_no}", $paidAt);
 
-        $customer = $booking->customer;
-        $this->sms($customer->phone, SmsType::PaymentReceived, $booking, $paidAt,
-            "প্রিয় {$customer->name}, বুকিং {$booking->booking_no}-এর জন্য ৳".number_format($record->amount)." গ্রহণ করা হয়েছে। রসিদ নং {$record->receipt_no}। — শাপলা কনভেনশন হল");
+        // Same wording as the live messages, backdated to when the payment was taken.
+        $first = $booking->status !== BookingStatus::Cancelled && $booking->payments()->count() === 1;
+        $this->sms->paymentReceived($record);
+        $this->backdateLastSms($paidAt);
 
-        if ($booking->status !== BookingStatus::Cancelled && $booking->payments()->count() === 1) {
-            $this->sms($customer->phone, SmsType::BookingConfirmed, $booking, $paidAt->addMinute(),
-                "প্রিয় {$customer->name}, আপনার বুকিং {$booking->booking_no} নিশ্চিত হয়েছে। তারিখ: {$booking->event_date->format('d/m/Y')}। — শাপলা কনভেনশন হল");
+        if ($first) {
+            $this->sms->bookingConfirmed($booking);
+            $this->backdateLastSms($paidAt->addMinute());
         }
     }
 
@@ -416,22 +420,22 @@ class DemoBookingSeeder extends Seeder
             'subject_type' => $booking->getMorphClass(),
             'subject_id' => $booking->id,
             'description' => $description,
-            'created_at' => $at,
+            'created_at' => $this->notFuture($at),
         ]);
     }
 
-    private function sms(string $phone, SmsType $type, Booking $booking, CarbonImmutable $at, string $message): void
+    private function backdateLastSms(CarbonImmutable $at): void
     {
-        SmsLog::create([
-            'phone' => $phone,
-            'type' => $type,
-            'locale' => 'bn',
-            'message' => $message,
-            'booking_id' => $booking->id,
-            'driver' => 'log',
-            'created_at' => $at,
-            'updated_at' => $at,
-        ]);
+        $at = $this->notFuture($at);
+        SmsLog::query()->latest('id')->first()?->forceFill(['created_at' => $at, 'updated_at' => $at])->save();
+    }
+
+    /** Seeded history never claims to have happened later than now. */
+    private function notFuture(CarbonImmutable $at): CarbonImmutable
+    {
+        $now = CarbonImmutable::now();
+
+        return $at->greaterThan($now) ? $now->subMinutes(mt_rand(5, 90)) : $at;
     }
 
     private function roundTo(float $amount, int $step = 1000): int

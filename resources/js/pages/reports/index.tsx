@@ -245,10 +245,19 @@ export default function ReportsIndex({ report, filters }: Props) {
                                                         'text-right tabular-nums',
                                                 )}
                                             >
-                                                {cell(
-                                                    report.totals?.[c.key],
-                                                    c.type,
-                                                )}
+                                                {c.key === 'booking_no'
+                                                    ? t(':count bookings', {
+                                                          count: formatNumber(
+                                                              report.rows
+                                                                  .length,
+                                                          ),
+                                                      })
+                                                    : cell(
+                                                          report.totals?.[
+                                                              c.key
+                                                          ],
+                                                          c.type,
+                                                      )}
                                             </TableCell>
                                         ))}
                                     </TableRow>

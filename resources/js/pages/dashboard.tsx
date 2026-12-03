@@ -102,7 +102,7 @@ export default function Dashboard({ operations: ops, revenue }: Props) {
 
                 {revenue && <RevenuePanel revenue={revenue} />}
 
-                <div className="grid gap-4 lg:grid-cols-2">
+                <div className="grid items-start gap-4 lg:grid-cols-2">
                     <ListCard
                         title={t('Today')}
                         empty={t('No events today.')}
