@@ -29,6 +29,7 @@ class VenueSettingsRequest extends FormRequest
             'dinner_end' => $time,
             'tentative_hold_days' => ['required', 'integer', 'min:1', 'max:30'],
             'receipt_footer' => ['nullable', 'string', 'max:500'],
+            'agreement_terms' => ['nullable', 'string', 'max:3000'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'remove_logo' => ['boolean'],
         ];

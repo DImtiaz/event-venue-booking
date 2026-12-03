@@ -73,7 +73,7 @@ class PdfRenderer
     /**
      * Venue details for document headers; the logo as a local file path for mPDF.
      *
-     * @return array{name: string, name_bn: string|null, address: string, phone: string, logo: string|null, footer: string|null}
+     * @return array{name: string, name_bn: string|null, address: string, phone: string, logo: string|null, footer: string|null, terms: list<string>}
      */
     private function venue(): array
     {
@@ -87,6 +87,7 @@ class PdfRenderer
             'phone' => (string) $settings['phone'],
             'logo' => $logo && Storage::disk('public')->exists($logo) ? Storage::disk('public')->path($logo) : null,
             'footer' => $settings['receipt_footer'] ?? null,
+            'terms' => array_values(array_filter(array_map('trim', explode("\n", (string) ($settings['agreement_terms'] ?? ''))))),
         ];
     }
 }

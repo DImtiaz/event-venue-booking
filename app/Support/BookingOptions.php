@@ -38,21 +38,33 @@ class BookingOptions
     /** @return array<string, mixed> */
     public static function shared(): array
     {
-        $settings = Setting::allValues();
+        $times = self::shiftTimes();
 
         return [
             'shifts' => array_map(fn (ShiftOption $o): array => [
                 'value' => $o->value,
-                'time' => match ($o) {
-                    ShiftOption::Lunch => "{$settings['lunch_start']}–{$settings['lunch_end']}",
-                    ShiftOption::Dinner => "{$settings['dinner_start']}–{$settings['dinner_end']}",
-                    ShiftOption::FullDay => "{$settings['lunch_start']}–{$settings['dinner_end']}",
-                },
+                'time' => $times[$o->value],
             ], ShiftOption::cases()),
             'eventTypes' => array_map(fn (EventType $e): array => [
                 'value' => $e->value,
                 'label' => $e->label(),
             ], EventType::cases()),
+        ];
+    }
+
+    /**
+     * Shift time ranges from Settings, keyed by shift option (lunch → 11:00–16:00).
+     *
+     * @return array<string, string>
+     */
+    public static function shiftTimes(): array
+    {
+        $settings = Setting::allValues();
+
+        return [
+            ShiftOption::Lunch->value => "{$settings['lunch_start']}–{$settings['lunch_end']}",
+            ShiftOption::Dinner->value => "{$settings['dinner_start']}–{$settings['dinner_end']}",
+            ShiftOption::FullDay->value => "{$settings['lunch_start']}–{$settings['dinner_end']}",
         ];
     }
 }

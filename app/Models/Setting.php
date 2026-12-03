@@ -32,6 +32,12 @@ class Setting extends Model
         'dinner_end' => '23:00',
         'tentative_hold_days' => 3,
         'receipt_footer' => 'Advance is non-refundable within 30 days of the event. Thank you for choosing us.',
+        'agreement_terms' => "An advance payment confirms the booking. The full balance is due 7 days before the event.\n"
+            ."Cancellation more than 30 days before the event: the advance is refunded less a 10% service charge. Within 30 days: the advance is not refunded.\n"
+            ."The guest count may be changed up to 7 days before the event. Catering is billed on the final count.\n"
+            ."Events must end by the close of the booked shift. Extra time is charged per hour if the hall is free.\n"
+            ."The customer is responsible for any damage to the hall, furniture or fittings during the event.\n"
+            .'Outside catering is not allowed unless agreed in writing.',
     ];
 
     protected function casts(): array

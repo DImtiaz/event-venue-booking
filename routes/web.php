@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Bookings\BookingAgreementController;
 use App\Http\Controllers\Bookings\BookingController;
 use App\Http\Controllers\Bookings\BookingQuoteController;
 use App\Http\Controllers\Bookings\BookingStatusController;
 use App\Http\Controllers\Bookings\InstallmentController;
 use App\Http\Controllers\Calendar\CalendarController;
+use App\Http\Controllers\Calendar\EventSheetController;
 use App\Http\Controllers\Customers\CustomerController;
 use App\Http\Controllers\Customers\CustomerLookupController;
 use App\Http\Controllers\LocaleController;
@@ -31,6 +33,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('payments/{payment}', [PaymentController::class, 'update'])->name('payments.update');
     Route::delete('payments/{payment}', [PaymentController::class, 'destroy'])->name('payments.destroy');
     Route::get('payments/{payment}/receipt', PaymentReceiptController::class)->name('payments.receipt');
+
+    Route::get('bookings/{booking}/agreement', BookingAgreementController::class)->name('bookings.agreement');
+    Route::get('event-sheet', EventSheetController::class)->name('event-sheet');
 
     Route::get('calendar', [CalendarController::class, 'index'])->name('calendar');
     Route::get('calendar/events', [CalendarController::class, 'events'])->name('calendar.events');
