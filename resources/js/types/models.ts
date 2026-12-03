@@ -386,3 +386,13 @@ export type ActivityRow = {
     properties: Record<string, unknown> | null;
     at: string | null;
 };
+
+export type StaffRole = 'admin' | 'manager';
+
+export type StaffUser = {
+    id: number;
+    name: string;
+    email: string;
+    role: StaffRole;
+    is_active: boolean;
+};

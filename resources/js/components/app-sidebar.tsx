@@ -8,6 +8,7 @@ import {
     Users,
     ChartColumn,
     History,
+    UserCog,
     MessageSquareText,
     LayoutGrid,
     Settings,
@@ -38,6 +39,7 @@ import { index as hallsIndex } from '@/routes/admin/halls';
 import { index as packagesIndex } from '@/routes/admin/packages';
 import { index as reportsIndex } from '@/routes/admin/reports';
 import { index as smsLogsIndex } from '@/routes/admin/sms-logs';
+import { index as usersIndex } from '@/routes/admin/users';
 import { edit as venueSettings } from '@/routes/admin/venue-settings';
 import type { NavItem } from '@/types';
 
@@ -76,6 +78,7 @@ const adminNavItems: NavItem[] = [
         icon: Settings,
         adminOnly: true,
     },
+    { title: 'Users', href: usersIndex(), icon: UserCog, adminOnly: true },
     {
         title: 'SMS log',
         href: smsLogsIndex(),

@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AddonController;
 use App\Http\Controllers\Admin\HallController;
 use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\SmsLogController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VenueSettingsController;
 use App\Http\Controllers\Reports\ReportController;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +21,8 @@ Route::middleware(['auth', 'verified', 'can:admin'])
 
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('reports/export', [ReportController::class, 'export'])->name('reports.export');
+
+        Route::resource('users', UserController::class)->except(['show', 'destroy']);
 
         Route::get('sms-logs', [SmsLogController::class, 'index'])->name('sms-logs.index');
         Route::get('activity', [ActivityLogController::class, 'index'])->name('activity.index');
