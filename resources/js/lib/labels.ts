@@ -1,4 +1,9 @@
-import type { BookingStatus, EventType, ShiftOption } from '@/types';
+import type {
+    BookingStatus,
+    EventType,
+    PaymentMethod,
+    ShiftOption,
+} from '@/types';
 
 /** English labels; pass through t() for Bangla. */
 export const SHIFT_LABELS: Record<ShiftOption, string> = {
@@ -33,4 +38,24 @@ export function formatDate(iso: string, locale: string = 'en'): string {
         month: 'short',
         year: 'numeric',
     }).format(new Date(y, m - 1, d));
+}
+
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+    cash: 'Cash',
+    bkash: 'bKash',
+    nagad: 'Nagad',
+    bank: 'Bank transfer',
+    cheque: 'Cheque',
+};
+
+/** ISO timestamp → 3 Dec 2026, 4:05 pm in Dhaka time. */
+export function formatDateTime(iso: string, locale: string = 'en'): string {
+    return new Intl.DateTimeFormat(locale === 'bn' ? 'bn-BD' : 'en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZone: 'Asia/Dhaka',
+    }).format(new Date(iso));
 }

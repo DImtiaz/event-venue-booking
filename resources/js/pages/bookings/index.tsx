@@ -225,9 +225,14 @@ export default function BookingsIndex({ bookings, filters, halls }: Props) {
                                 {bookings.data.map((b) => (
                                     <TableRow key={b.id}>
                                         <TableCell>
-                                            <div className="font-medium tabular-nums">
+                                            <Link
+                                                href={BookingController.show(
+                                                    b.id,
+                                                )}
+                                                className="font-medium tabular-nums hover:underline"
+                                            >
                                                 {b.booking_no}
-                                            </div>
+                                            </Link>
                                             <div className="text-xs text-muted-foreground">
                                                 {b.hall}
                                             </div>

@@ -6,6 +6,7 @@ import BookingController from '@/actions/App/Http/Controllers/Bookings/BookingCo
 import BookingQuoteController from '@/actions/App/Http/Controllers/Bookings/BookingQuoteController';
 import CustomerLookupController from '@/actions/App/Http/Controllers/Customers/CustomerLookupController';
 import InputError from '@/components/input-error';
+import { PriceBreakdownList } from '@/components/price-breakdown-list';
 import { PageHeader } from '@/components/page-header';
 import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
@@ -20,7 +21,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { useDebouncedEffect } from '@/hooks/use-debounced-effect';
@@ -842,57 +842,7 @@ export default function BookingFormPage({
                                     {t('Choose a hall to see the price.')}
                                 </p>
                             ) : (
-                                <dl className="grid gap-2" aria-live="polite">
-                                    <Row
-                                        label={`${t('Hall rent')} × ${b.hall.shifts}`}
-                                        value={b.hall.amount}
-                                    />
-                                    {b.package && (
-                                        <Row
-                                            label={`${b.package.name} × ${formatNumber(b.package.guests)}`}
-                                            value={b.package.amount}
-                                        />
-                                    )}
-                                    {b.addons.map((a) => (
-                                        <Row
-                                            key={a.addon_id}
-                                            label={
-                                                a.quantity > 1
-                                                    ? `${a.name} × ${formatNumber(a.quantity)}`
-                                                    : a.name
-                                            }
-                                            value={a.amount}
-                                        />
-                                    ))}
-                                    <Separator />
-                                    <Row
-                                        label={t('Subtotal')}
-                                        value={b.subtotal}
-                                    />
-                                    {b.vat_amount > 0 && (
-                                        <Row
-                                            label={t('VAT :percent%', {
-                                                percent: b.vat_percent,
-                                            })}
-                                            value={b.vat_amount}
-                                        />
-                                    )}
-                                    {b.discount > 0 && (
-                                        <Row
-                                            label={t('Discount')}
-                                            value={-b.discount}
-                                        />
-                                    )}
-                                    <Separator />
-                                    <div className="flex items-baseline justify-between">
-                                        <dt className="font-medium">
-                                            {t('Total')}
-                                        </dt>
-                                        <dd className="text-2xl font-semibold tabular-nums">
-                                            {formatTaka(b.total)}
-                                        </dd>
-                                    </div>
-                                </dl>
+                                <PriceBreakdownList breakdown={b} />
                             )}
 
                             <div className="flex flex-col gap-2 pt-2">
@@ -916,17 +866,6 @@ export default function BookingFormPage({
                 </div>
             </form>
         </>
-    );
-}
-
-function Row({ label, value }: { label: string; value: number }) {
-    return (
-        <div className="flex justify-between gap-4">
-            <dt className="text-muted-foreground">{label}</dt>
-            <dd className="tabular-nums">
-                {value < 0 ? `−${formatTaka(-value)}` : formatTaka(value)}
-            </dd>
-        </div>
     );
 }
 

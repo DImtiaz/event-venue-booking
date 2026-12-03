@@ -148,3 +148,72 @@ export type PriceBreakdown = {
     discount: number;
     total: number;
 };
+
+export type PaymentMethod = 'cash' | 'bkash' | 'nagad' | 'bank' | 'cheque';
+
+export type BookingDetail = {
+    id: number;
+    booking_no: string;
+    status: BookingStatus;
+    event_date: string;
+    shift: ShiftOption;
+    event_type: EventType;
+    guest_count: number;
+    hall: string;
+    package: string | null;
+    notes: string | null;
+    customer: Pick<Customer, 'id' | 'name' | 'phone' | 'alt_phone' | 'address'>;
+    breakdown: PriceBreakdown | null;
+    total: number;
+    paid: number;
+    due: number;
+    tentative_expires_at: string | null;
+    cancel_reason: string | null;
+    refund_amount: number | null;
+    created_by: string | null;
+};
+
+export type BookingPayment = {
+    id: number;
+    receipt_no: string;
+    amount: number;
+    method: PaymentMethod;
+    transaction_ref: string | null;
+    paid_on: string;
+    received_by: string | null;
+};
+
+export type BookingInstallment = {
+    id: number;
+    due_date: string;
+    amount: number;
+    overdue: boolean;
+};
+
+export type TimelineEvent = {
+    type: 'created' | 'payment' | 'confirmed' | 'completed' | 'cancelled';
+    at: string;
+    by: string | null;
+    amount?: number;
+    detail?: string | null;
+};
+
+export type BookingActions = {
+    edit: boolean;
+    confirm: boolean;
+    complete: boolean;
+    cancel: boolean;
+    delete: boolean;
+};
+
+export type CalendarBooking = {
+    id: number;
+    booking_no: string;
+    date: string;
+    shift: ShiftOption;
+    status: BookingStatus;
+    event_type: EventType;
+    hall: string;
+    customer: string;
+    guest_count: number;
+};

@@ -140,7 +140,15 @@ export default function CustomerShow({
                                                     · {t(SHIFT_LABELS[b.shift])}
                                                 </p>
                                                 <p className="text-xs text-muted-foreground">
-                                                    {b.booking_no} · {b.hall} ·{' '}
+                                                    <Link
+                                                        href={BookingController.show(
+                                                            b.id,
+                                                        )}
+                                                        className="hover:underline"
+                                                    >
+                                                        {b.booking_no}
+                                                    </Link>{' '}
+                                                    · {b.hall} ·{' '}
                                                     {t(
                                                         EVENT_TYPE_LABELS[
                                                             b.event_type

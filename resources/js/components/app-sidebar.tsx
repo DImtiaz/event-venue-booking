@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     Building2,
     CalendarDays,
+    CalendarRange,
     Users,
     LayoutGrid,
     Settings,
@@ -21,7 +22,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useTranslation } from '@/lib/i18n';
-import { dashboard } from '@/routes';
+import { calendar, dashboard } from '@/routes';
 import { index as bookingsIndex } from '@/routes/bookings';
 import { index as customersIndex } from '@/routes/customers';
 import { index as addonsIndex } from '@/routes/admin/addons';
@@ -37,6 +38,7 @@ const operationsNavItems: NavItem[] = [
         href: dashboard(),
         icon: LayoutGrid,
     },
+    { title: 'Calendar', href: calendar(), icon: CalendarRange },
     { title: 'Bookings', href: bookingsIndex(), icon: CalendarDays },
     { title: 'Customers', href: customersIndex(), icon: Users },
 ];
