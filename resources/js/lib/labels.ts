@@ -59,3 +59,10 @@ export function formatDateTime(iso: string, locale: string = 'en'): string {
         timeZone: 'Asia/Dhaka',
     }).format(new Date(iso));
 }
+
+/** Today's date in Dhaka as YYYY-MM-DD. */
+export function todayInDhaka(): string {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(
+        new Date(),
+    );
+}

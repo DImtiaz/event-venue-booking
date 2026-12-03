@@ -181,13 +181,29 @@ export type BookingPayment = {
     transaction_ref: string | null;
     paid_on: string;
     received_by: string | null;
+    note: string | null;
+    can_edit: boolean;
+    can_delete: boolean;
 };
 
 export type BookingInstallment = {
     id: number;
     due_date: string;
     amount: number;
+    note: string | null;
     overdue: boolean;
+};
+
+export type PaymentRow = {
+    id: number;
+    receipt_no: string;
+    paid_on: string;
+    amount: number;
+    method: PaymentMethod;
+    transaction_ref: string | null;
+    booking: { id: number; booking_no: string };
+    customer: string;
+    received_by: string | null;
 };
 
 export type TimelineEvent = {
@@ -204,6 +220,8 @@ export type BookingActions = {
     complete: boolean;
     cancel: boolean;
     delete: boolean;
+    add_payment: boolean;
+    plan_installments: boolean;
 };
 
 export type CalendarBooking = {

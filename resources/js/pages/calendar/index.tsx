@@ -33,7 +33,12 @@ import {
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { useTranslation } from '@/lib/i18n';
-import { EVENT_TYPE_LABELS, SHIFT_LABELS, STATUS_LABELS } from '@/lib/labels';
+import {
+    EVENT_TYPE_LABELS,
+    SHIFT_LABELS,
+    STATUS_LABELS,
+    todayInDhaka,
+} from '@/lib/labels';
 import { calendar } from '@/routes';
 import { events as eventsRoute } from '@/routes/calendar';
 import type {
@@ -73,12 +78,6 @@ const SHIFT_ORDER: Record<ShiftOption, number> = {
     lunch: 1,
     dinner: 2,
 };
-
-function todayInDhaka(): string {
-    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(
-        new Date(),
-    );
-}
 
 export default function CalendarPage({ halls }: Props) {
     const { t, locale } = useTranslation();

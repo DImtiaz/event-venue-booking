@@ -10,16 +10,21 @@ import {
     MapPin,
     Pencil,
     Phone,
+    Printer,
     PlusCircle,
     ReceiptText,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import BookingController from '@/actions/App/Http/Controllers/Bookings/BookingController';
 import CustomerController from '@/actions/App/Http/Controllers/Customers/CustomerController';
+import PaymentController from '@/actions/App/Http/Controllers/Payments/PaymentController';
+import PaymentReceiptController from '@/actions/App/Http/Controllers/Payments/PaymentReceiptController';
 import { BookingStatusActions } from '@/components/booking-status-actions';
 import { ConfirmDeleteButton } from '@/components/confirm-delete-button';
 import { EmptyState } from '@/components/empty-state';
+import { InstallmentPlanDialog } from '@/components/installment-plan-dialog';
 import { PageHeader } from '@/components/page-header';
+import { PaymentDialog } from '@/components/payment-dialog';
 import { PriceBreakdownList } from '@/components/price-breakdown-list';
 import { StatusBadge } from '@/components/status-badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -116,10 +121,12 @@ export default function BookingShow({
                     }
                 />
 
-                {errors.status && (
+                {(errors.status ?? errors.payment) && (
                     <Alert variant="destructive">
                         <CircleAlert />
-                        <AlertDescription>{errors.status}</AlertDescription>
+                        <AlertDescription>
+                            {errors.status ?? errors.payment}
+                        </AlertDescription>
                     </Alert>
                 )}
 
@@ -200,8 +207,27 @@ export default function BookingShow({
                         </Card>
 
                         <Card>
-                            <CardHeader>
+                            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
                                 <CardTitle>{t('Payments')}</CardTitle>
+                                <div className="flex flex-wrap gap-2">
+                                    {can.plan_installments && (
+                                        <InstallmentPlanDialog
+                                            booking={booking}
+                                            installments={installments}
+                                        />
+                                    )}
+                                    {can.add_payment && (
+                                        <PaymentDialog
+                                            booking={booking}
+                                            trigger={
+                                                <Button size="sm">
+                                                    <HandCoins />{' '}
+                                                    {t('Record payment')}
+                                                </Button>
+                                            }
+                                        />
+                                    )}
+                                </div>
                             </CardHeader>
                             <CardContent className="grid gap-4">
                                 {payments.length === 0 ? (
@@ -237,9 +263,70 @@ export default function BookingShow({
                                                             ` · ${p.received_by}`}
                                                     </p>
                                                 </div>
-                                                <span className="font-medium tabular-nums">
-                                                    {formatTaka(p.amount)}
-                                                </span>
+                                                <div className="flex items-center gap-1">
+                                                    <span className="mr-2 font-medium tabular-nums">
+                                                        {formatTaka(p.amount)}
+                                                    </span>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        asChild
+                                                    >
+                                                        <a
+                                                            href={
+                                                                PaymentReceiptController(
+                                                                    p.id,
+                                                                ).url
+                                                            }
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                            aria-label={t(
+                                                                'Print receipt :no',
+                                                                {
+                                                                    no: p.receipt_no,
+                                                                },
+                                                            )}
+                                                        >
+                                                            <Printer className="size-4" />
+                                                        </a>
+                                                    </Button>
+                                                    {p.can_edit && (
+                                                        <PaymentDialog
+                                                            booking={booking}
+                                                            payment={p}
+                                                            trigger={
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="icon"
+                                                                    aria-label={t(
+                                                                        'Edit :name',
+                                                                        {
+                                                                            name: p.receipt_no,
+                                                                        },
+                                                                    )}
+                                                                >
+                                                                    <Pencil className="size-4" />
+                                                                </Button>
+                                                            }
+                                                        />
+                                                    )}
+                                                    {p.can_delete && (
+                                                        <ConfirmDeleteButton
+                                                            action={PaymentController.destroy(
+                                                                p.id,
+                                                            )}
+                                                            title={t(
+                                                                'Delete :name?',
+                                                                {
+                                                                    name: p.receipt_no,
+                                                                },
+                                                            )}
+                                                            description={t(
+                                                                'The receipt number will not be reused.',
+                                                            )}
+                                                        />
+                                                    )}
+                                                </div>
                                             </li>
                                         ))}
                                     </ul>
