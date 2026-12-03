@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AddonPriceType;
+use App\Models\Concerns\LogsActivity;
 use Database\Factories\AddonFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,7 +23,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class Addon extends Model
 {
     /** @use HasFactory<AddonFactory> */
-    use HasFactory;
+    use HasFactory, LogsActivity;
 
     protected function casts(): array
     {

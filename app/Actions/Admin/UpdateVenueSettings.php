@@ -3,7 +3,10 @@
 namespace App\Actions\Admin;
 
 use App\Models\Setting;
+use App\Models\User;
+use App\Services\ActivityLogger;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class UpdateVenueSettings
@@ -34,5 +37,8 @@ class UpdateVenueSettings
 
             Setting::put($key, $value);
         }
+
+        $user = Auth::user();
+        ActivityLogger::record($user instanceof User ? $user : null, 'updated', null, 'Updated venue settings');
     }
 }

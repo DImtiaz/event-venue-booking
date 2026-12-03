@@ -139,7 +139,7 @@ class BookingController extends Controller
     {
         $this->authorize('update', $booking);
 
-        $service->update($booking, $request->bookingData());
+        $service->update($booking, $request->bookingData(), $request->user());
 
         $this->toast(__('Booking :no updated.', ['no' => $booking->booking_no]));
 

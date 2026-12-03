@@ -85,6 +85,9 @@ return [
     // Demo mode shows demo credentials on the login page and enables nightly reset.
     'demo' => (bool) env('APP_DEMO', false),
 
+    // Language of customer text messages: bn (Bangla) or en.
+    'sms_locale' => env('SMS_LOCALE', 'bn'),
+
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),

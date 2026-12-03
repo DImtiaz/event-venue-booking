@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\BookingStatus;
-use App\Models\ActivityLog;
 use App\Models\Booking;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +14,10 @@ use Illuminate\Validation\ValidationException;
  */
 class BookingStatusService
 {
-    public function __construct(private readonly SlotLocker $slots) {}
+    public function __construct(
+        private readonly SlotLocker $slots,
+        private readonly SmsNotifier $sms,
+    ) {}
 
     /** Confirmation needs an advance payment on record. */
     public function confirm(Booking $booking, User $by): void
@@ -33,6 +35,30 @@ class BookingStatusService
         ]);
 
         $this->log($booking, $by, 'confirmed', 'Confirmed booking :no');
+        $this->sms->bookingConfirmed($booking);
+    }
+
+    /**
+     * Ends a tentative hold whose time ran out: the booking is cancelled by
+     * the system and its slots are freed for others.
+     */
+    public function expire(Booking $booking): void
+    {
+        $this->expect($booking, [BookingStatus::Tentative]);
+
+        DB::transaction(function () use ($booking): void {
+            $booking->update([
+                'status' => BookingStatus::Cancelled,
+                'cancelled_at' => now(),
+                'cancel_reason' => 'Tentative hold expired without an advance.',
+                'refund_amount' => 0,
+                'tentative_expires_at' => null,
+            ]);
+
+            $this->slots->release($booking);
+        });
+
+        $this->log($booking, null, 'expired', 'Tentative hold on :no expired');
     }
 
     /** Only a confirmed booking whose event day has come can be completed. */
@@ -105,15 +131,8 @@ class BookingStatusService
     }
 
     /** @param array<string, mixed> $properties */
-    private function log(Booking $booking, User $by, string $action, string $description, array $properties = []): void
+    private function log(Booking $booking, ?User $by, string $action, string $description, array $properties = []): void
     {
-        ActivityLog::create([
-            'user_id' => $by->id,
-            'action' => $action,
-            'subject_type' => $booking->getMorphClass(),
-            'subject_id' => $booking->id,
-            'description' => str_replace(':no', (string) $booking->booking_no, $description),
-            'properties' => $properties ?: null,
-        ]);
+        ActivityLogger::record($by, $action, $booking, str_replace(':no', (string) $booking->booking_no, $description), $properties);
     }
 }

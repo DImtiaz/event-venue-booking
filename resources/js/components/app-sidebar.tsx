@@ -7,6 +7,8 @@ import {
     Inbox,
     Users,
     ChartColumn,
+    History,
+    MessageSquareText,
     LayoutGrid,
     Settings,
     Sparkles,
@@ -30,10 +32,12 @@ import { index as bookingsIndex } from '@/routes/bookings';
 import { index as customersIndex } from '@/routes/customers';
 import { index as enquiriesIndex } from '@/routes/enquiries';
 import { index as paymentsIndex } from '@/routes/payments';
+import { index as activityIndex } from '@/routes/admin/activity';
 import { index as addonsIndex } from '@/routes/admin/addons';
 import { index as hallsIndex } from '@/routes/admin/halls';
 import { index as packagesIndex } from '@/routes/admin/packages';
 import { index as reportsIndex } from '@/routes/admin/reports';
+import { index as smsLogsIndex } from '@/routes/admin/sms-logs';
 import { edit as venueSettings } from '@/routes/admin/venue-settings';
 import type { NavItem } from '@/types';
 
@@ -70,6 +74,18 @@ const adminNavItems: NavItem[] = [
         title: 'Settings',
         href: venueSettings(),
         icon: Settings,
+        adminOnly: true,
+    },
+    {
+        title: 'SMS log',
+        href: smsLogsIndex(),
+        icon: MessageSquareText,
+        adminOnly: true,
+    },
+    {
+        title: 'Activity log',
+        href: activityIndex(),
+        icon: History,
         adminOnly: true,
     },
 ];

@@ -44,7 +44,7 @@ class BookingService
     /** @param BookingInput $data */
     public function create(array $data, User $by): Booking
     {
-        return $this->write(function () use ($data, $by): Booking {
+        $booking = $this->write(function () use ($data, $by): Booking {
             $customer = $this->upsertCustomer($data['customer']);
             $holdDays = (int) Setting::get('tentative_hold_days', 3);
 
@@ -58,10 +58,14 @@ class BookingService
 
             return $this->fillAndSave($booking, $data);
         });
+
+        ActivityLogger::record($by, 'created', $booking, "Created booking {$booking->booking_no}");
+
+        return $booking;
     }
 
     /** @param BookingInput $data */
-    public function update(Booking $booking, array $data): Booking
+    public function update(Booking $booking, array $data, ?User $by = null): Booking
     {
         if (! $booking->status->holdsSlot()) {
             throw ValidationException::withMessages([
@@ -69,11 +73,15 @@ class BookingService
             ]);
         }
 
-        return $this->write(function () use ($booking, $data): Booking {
+        $booking = $this->write(function () use ($booking, $data): Booking {
             $booking->customer_id = $this->upsertCustomer($data['customer'])->id;
 
             return $this->fillAndSave($booking, $data);
         });
+
+        ActivityLogger::record($by, 'updated', $booking, "Edited booking {$booking->booking_no}");
+
+        return $booking;
     }
 
     /**

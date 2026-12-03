@@ -19,6 +19,8 @@ use Illuminate\Validation\ValidationException;
  */
 class PaymentService
 {
+    public function __construct(private readonly SmsNotifier $sms) {}
+
     /** @param PaymentInput $data */
     public function record(Booking $booking, array $data, User $by): Payment
     {
@@ -45,6 +47,7 @@ class PaymentService
         }
 
         $this->log($payment, $by, 'payment', "Recorded payment {$payment->receipt_no} on {$booking->booking_no}");
+        $this->sms->paymentReceived($payment);
 
         return $payment;
     }

@@ -358,3 +358,31 @@ export type Report = {
     rows: Record<string, ReportCell>[];
     totals: Record<string, ReportCell> | null;
 };
+
+export type SmsType =
+    | 'booking_confirmed'
+    | 'payment_received'
+    | 'due_reminder'
+    | 'tentative_expiring';
+
+export type SmsLogRow = {
+    id: number;
+    phone: string;
+    type: SmsType;
+    locale: string;
+    message: string;
+    driver: string;
+    booking: { id: number; booking_no: string } | null;
+    sent_at: string | null;
+};
+
+export type ActivityRow = {
+    id: number;
+    action: string;
+    description: string;
+    user: string | null;
+    subject: string | null;
+    booking_id: number | null;
+    properties: Record<string, unknown> | null;
+    at: string | null;
+};
