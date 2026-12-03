@@ -4,9 +4,12 @@ namespace App\Providers;
 
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -27,6 +30,16 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureGates();
+        $this->configureRateLimits();
+    }
+
+    /** Public enquiries: a few per visitor every 10 minutes, and a daily cap. */
+    protected function configureRateLimits(): void
+    {
+        RateLimiter::for('enquiries', fn (Request $request): array => [
+            Limit::perMinutes(10, 5)->by('enquiry:'.$request->ip()),
+            Limit::perDay(20)->by('enquiry-day:'.$request->ip()),
+        ]);
     }
 
     /**

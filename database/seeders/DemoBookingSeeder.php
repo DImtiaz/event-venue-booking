@@ -386,8 +386,13 @@ class DemoBookingSeeder extends Seeder
                 continue;
             }
 
+            // Ask only for halls big enough for the guest count.
+            $guests = $this->pick([80, 100, 150, 200, 250, 300]);
+            $fitting = $halls->filter(fn ($h) => $h->capacity >= $guests)->pluck('id')->all();
+
             Enquiry::factory()->create([
-                'hall_id' => $this->pick([null, ...$halls->pluck('id')->all()]),
+                'hall_id' => $this->pick([null, ...$fitting]),
+                'guest_count' => $guests,
                 'status' => $status === EnquiryStatus::Converted ? EnquiryStatus::New : $status,
                 'message' => $this->pick([
                     'Is the date available for my daughter\'s wedding? Need parking for 30 cars.',
